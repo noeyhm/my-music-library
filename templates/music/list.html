@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}음악 라이브러리{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <p class="eyebrow">PERSONAL COLLECTION</p>
+    <h1>내 음악 라이브러리</h1>
+    <p>좋아하는 음악과 기억을 기록하고 관리하세요.</p>
+</section>
+
+<form class="filter-bar" method="get">
+    <label>
+        <span class="sr-only">검색</span>
+        <input type="search" name="q" value="{{ query }}" placeholder="제목, 아티스트, 앨범, 메모 검색">
+    </label>
+    <label>
+        <span class="sr-only">장르</span>
+        <select name="genre">
+            <option value="">전체 장르</option>
+            {% for genre in genres %}
+                <option value="{{ genre }}" {% if genre == selected_genre %}selected{% endif %}>{{ genre }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    <button class="button button-primary" type="submit">검색</button>
+    {% if query or selected_genre %}
+        <a class="button button-secondary" href="{% url 'music:list' %}">초기화</a>
+    {% endif %}
+</form>
+
+<section class="collection">
+    <div class="section-heading">
+        <h2>보관 중인 음악</h2>
+        <span>{{ music_items|length }}곡</span>
+    </div>
+
+    <div class="music-grid">
+        {% for music in music_items %}
+            <article class="music-card">
+                <div class="card-top">
+                    <span class="genre">{{ music.genre }}</span>
+                    <span class="rating" aria-label="평점 {{ music.rating }}점">★ {{ music.rating }}</span>
+                </div>
+                <h3><a href="{% url 'music:detail' music.pk %}">{{ music.title }}</a></h3>
+                <p class="artist">{{ music.artist }}</p>
+                <p class="album">{{ music.album }}{% if music.release_year %} · {{ music.release_year }}{% endif %}</p>
+                {% if music.memo %}
+                    <p class="memo">{{ music.memo }}</p>
+                {% endif %}
+                <div class="card-actions">
+                    <a href="{% url 'music:detail' music.pk %}">상세보기</a>
+                    <a href="{% url 'music:update' music.pk %}">수정</a>
+                </div>
+            </article>
+        {% empty %}
+            <div class="empty-state">
+                <h3>검색 결과가 없습니다.</h3>
+                <p>다른 검색어를 입력하거나 새 음악을 추가해보세요.</p>
+                <a class="button button-primary" href="{% url 'music:create' %}">음악 추가</a>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}{{ music.title }} - 음악 상세{% endblock %}
+
+{% block content %}
+<a class="back-link" href="{% url 'music:list' %}">← 목록으로</a>
+
+<article class="detail-card">
+    <div class="detail-header">
+        <div>
+            <p class="eyebrow">{{ music.genre }}</p>
+            <h1>{{ music.title }}</h1>
+            <p class="detail-artist">{{ music.artist }}</p>
+        </div>
+        <span class="rating rating-large">★ {{ music.rating }} / 5</span>
+    </div>
+
+    <dl class="detail-grid">
+        <div><dt>앨범</dt><dd>{{ music.album }}</dd></div>
+        <div><dt>발매년도</dt><dd>{{ music.release_year|default:"-" }}</dd></div>
+        <div><dt>등록일</dt><dd>{{ music.created_at|date:"Y.m.d H:i" }}</dd></div>
+        <div><dt>최근 수정</dt><dd>{{ music.updated_at|date:"Y.m.d H:i" }}</dd></div>
+    </dl>
+
+    <section class="memo-box">
+        <h2>메모</h2>
+        <p>{{ music.memo|default:"등록된 메모가 없습니다." }}</p>
+    </section>
+
+    <div class="detail-actions">
+        <a class="button button-primary" href="{% url 'music:update' music.pk %}">정보 수정</a>
+        <form method="post" action="{% url 'music:delete' music.pk %}">
+            {% csrf_token %}
+            <button class="button button-danger" type="submit"
+                    onclick="return confirm('이 음악을 삭제하시겠습니까?')">삭제</button>
+        </form>
+    </div>
+</article>
+{% endblock %}
